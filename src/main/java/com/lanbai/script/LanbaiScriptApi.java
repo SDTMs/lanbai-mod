@@ -56,6 +56,8 @@ public final class LanbaiScriptApi {
                 (ctx, args) -> asEntity(args, 0).getUUID().toString());
         register(reg, "entity.name", 1,
                 (ctx, args) -> asEntity(args, 0).getName().getString());
+        register(reg, "entity.level", 1, (ctx, args) -> asEntity(args, 0).level());
+
         register(reg, "entity.health", 1,
                 (ctx, args) -> (double) asLiving(args, 0).getHealth());
         register(reg, "entity.set_health", 2, (ctx, args) -> {

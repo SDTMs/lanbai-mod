@@ -2187,7 +2187,8 @@ public final class LanbaiScriptVm {
     }
 
     private static void requireValueType(Object value) {
-        if (value == null || value instanceof Boolean || value instanceof Entity) {
+        if (value == null || value instanceof Boolean || value instanceof Entity
+                || value instanceof ServerLevel) {
             return;
         }
         if (value instanceof Double number) {
