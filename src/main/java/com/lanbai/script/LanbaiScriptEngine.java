@@ -31,6 +31,8 @@ public final class LanbaiScriptEngine {
     private final ApiRegistry registry = LanbaiScriptVm.createDefaultApiRegistry();
 
     private Path directory;
+    /** 重入保护：同一次事件执行期间不允许再次触发同名事件 */
+    private final java.util.Set<String> running = new java.util.HashSet<>();
 
     private LanbaiScriptEngine() {
         LanbaiScriptApi.registerAll(registry);
@@ -111,6 +113,18 @@ public final class LanbaiScriptEngine {
     }
 
     public synchronized int fire(
+            String eventName, ServerLevel level, Entity source, Entity target) {
+        if (eventName == null || eventName.isBlank()) return 0;
+        if (running.contains(eventName)) return 0;
+        running.add(eventName);
+        try {
+            return fire0(eventName, level, source, target);
+        } finally {
+            running.remove(eventName);
+        }
+    }
+
+    private int fire0(
             String eventName, ServerLevel level, Entity source, Entity target) {
         if (eventName == null || eventName.isBlank()) {
             LOGGER.log(System.Logger.Level.ERROR,

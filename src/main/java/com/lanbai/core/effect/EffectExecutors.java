@@ -141,6 +141,7 @@ public final class EffectExecutors {
             case "ef_record" -> record(e, ctx);
             case "ef_recall" -> recall(e, ctx);
             case "ef_move_block" -> moveBlock(e, ctx);
+            case "ef_script" -> script(e, ctx);
             case "ef_shuffle" -> shuffle(e, ctx);
             default -> { /* 未知效果：忽略，不中断其他效果 */ }
         }
@@ -1580,5 +1581,13 @@ public final class EffectExecutors {
                 inv.setItem(slot, new ItemStack(repl, cur.getCount()));
             }
         }
+    }
+
+    /** 调用 DSL 脚本：事件名 effect:<script> */
+    private static void script(Anomaly.Effect e, TriggerContext ctx) {
+        String name = e.strVal("script", "");
+        if (name.isEmpty()) return;
+        com.lanbai.script.LanbaiScriptEngine.INSTANCE
+                .fire("effect:" + name, ctx.level, ctx.source, ctx.target);
     }
 }
