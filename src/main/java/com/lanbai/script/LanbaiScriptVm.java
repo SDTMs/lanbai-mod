@@ -217,6 +217,8 @@ public final class LanbaiScriptVm {
         public final Entity source;
         public final Entity target;
         public final Map<String, Object> state;
+        /** 事件上下文：damage / block_x / block_y / block_z / item_id / fall_distance / sneaking / on_ground */
+        public final Map<String, Object> event;
 
         /**
          * 纯计算脚本可以使用 null level；涉及世界的 API 会检查它。
@@ -228,10 +230,21 @@ public final class LanbaiScriptVm {
                 Entity target,
                 Map<String, Object> state
         ) {
+            this(level, source, target, state, new HashMap<>());
+        }
+
+        public ScriptContext(
+                ServerLevel level,
+                Entity source,
+                Entity target,
+                Map<String, Object> state,
+                Map<String, Object> event
+        ) {
             this.level = level;
             this.source = source;
             this.target = target;
             this.state = state;
+            this.event = event == null ? new HashMap<>() : event;
         }
     }
 

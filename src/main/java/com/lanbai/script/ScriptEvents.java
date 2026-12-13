@@ -8,8 +8,12 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 把 MC 事件桥接到 DSL 引擎。
@@ -23,7 +27,11 @@ public final class ScriptEvents {
     public static void register() {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (entity.level() instanceof ServerLevel level) {
-                LanbaiScriptEngine.INSTANCE.fire("living_hurt", level, source.getEntity(), entity);
+                Map<String, Object> ev = new HashMap<>();
+                ev.put("damage", (double) amount);
+                ev.put("damage_type", source.getMsgId());
+                if (source.getEntity() != null) ev.put("attacker", source.getEntity());
+                LanbaiScriptEngine.INSTANCE.fire("living_hurt", level, source.getEntity(), entity, ev);
             }
             return true;
         });
@@ -36,7 +44,10 @@ public final class ScriptEvents {
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (world instanceof ServerLevel level) {
-                LanbaiScriptEngine.INSTANCE.fire("entity_attack", level, player, entity);
+                Map<String, Object> ev = new HashMap<>();
+                ev.put("item_id", BuiltInRegistries.ITEM
+                        .getKey(player.getItemInHand(hand).getItem()).toString());
+                LanbaiScriptEngine.INSTANCE.fire("entity_attack", level, player, entity, ev);
             }
             return InteractionResult.PASS;
         });
@@ -49,7 +60,13 @@ public final class ScriptEvents {
 
         UseItemCallback.EVENT.register((player, world, hand) -> {
             if (world instanceof ServerLevel level) {
-                LanbaiScriptEngine.INSTANCE.fire("item_use", level, player, player);
+                Map<String, Object> ev = new HashMap<>();
+                ev.put("item_id", BuiltInRegistries.ITEM
+                        .getKey(player.getItemInHand(hand).getItem()).toString());
+                ev.put("sneaking", player.isShiftKeyDown());
+                ev.put("on_ground", player.onGround());
+                ev.put("fall_distance", player.fallDistance);
+                LanbaiScriptEngine.INSTANCE.fire("item_use", level, player, player, ev);
             }
             return InteractionResultHolder.pass(player.getItemInHand(hand));
         });

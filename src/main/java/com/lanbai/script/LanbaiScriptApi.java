@@ -56,6 +56,31 @@ public final class LanbaiScriptApi {
                 (ctx, args) -> asEntity(args, 0).getUUID().toString());
         register(reg, "entity.name", 1,
                 (ctx, args) -> asEntity(args, 0).getName().getString());
+        // ---- 事件上下文 ----
+        register(reg, "event.num", 1,
+                (ctx, args) -> ctx.event.getOrDefault(asString(args, 0), 0.0));
+        register(reg, "event.str", 1,
+                (ctx, args) -> String.valueOf(
+                        ctx.event.getOrDefault(asString(args, 0), "")));
+        register(reg, "event.entity", 1, (ctx, args) -> {
+            Object v = ctx.event.get(asString(args, 0));
+            return v instanceof Entity ? v : null;
+        });
+
+        // ---- 实体状态 ----
+        register(reg, "entity.sneaking", 1,
+                (ctx, args) -> asEntity(args, 0) instanceof net.minecraft.world.entity.player.Player p
+                        && p.isShiftKeyDown());
+        register(reg, "entity.on_ground", 1,
+                (ctx, args) -> asEntity(args, 0).onGround());
+        register(reg, "entity.fall_distance", 1,
+                (ctx, args) -> (double) asEntity(args, 0).fallDistance);
+        register(reg, "entity.set_sneaking", 2, (ctx, args) -> {
+            Entity e = asEntity(args, 0);
+            if (e instanceof net.minecraft.world.entity.player.Player p) p.setShiftKeyDown(asBoolean(args, 1));
+            return null;
+        });
+
         register(reg, "entity.level", 1, (ctx, args) -> asEntity(args, 0).level());
 
         register(reg, "entity.health", 1,

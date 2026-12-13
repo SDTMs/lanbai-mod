@@ -124,8 +124,27 @@ public final class LanbaiScriptEngine {
         }
     }
 
+    public synchronized int fire(
+            String eventName, ServerLevel level, Entity source, Entity target,
+            Map<String, Object> event) {
+        if (eventName == null || eventName.isBlank()) return 0;
+        if (running.contains(eventName)) return 0;
+        running.add(eventName);
+        try {
+            return fire0(eventName, level, source, target, event);
+        } finally {
+            running.remove(eventName);
+        }
+    }
+
     private int fire0(
             String eventName, ServerLevel level, Entity source, Entity target) {
+        return fire0(eventName, level, source, target, null);
+    }
+
+    private int fire0(
+            String eventName, ServerLevel level, Entity source, Entity target,
+            Map<String, Object> event) {
         if (eventName == null || eventName.isBlank()) {
             LOGGER.log(System.Logger.Level.ERROR,
                     "Cannot fire script event: event name must not be empty");
@@ -151,7 +170,7 @@ public final class LanbaiScriptEngine {
 
                 Map<String, Object> state =
                         states.computeIfAbsent(id, ignored -> new HashMap<>());
-                ScriptContext context = new ScriptContext(level, source, target, state);
+                ScriptContext context = new ScriptContext(level, source, target, state, event);
                 ExecutionResult result = vm.invokeEvent(eventName, context);
 
                 if (result == null) {
