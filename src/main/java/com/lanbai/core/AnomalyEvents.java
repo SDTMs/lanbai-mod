@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -265,11 +266,12 @@ public class AnomalyEvents {
 
         // 右键使用物品（包括右键空气）：这是风弹/长矛这类物品的触发点
         UseItemCallback.EVENT.register((player, world, hand) -> {
-            if (!(world instanceof ServerLevel level)) return InteractionResult.PASS;
-            TriggerContext ctx = new TriggerContext(level)
-                    .source(player).target(player).item(player.getItemInHand(hand));
-            dispatch(level, ctx, activeFor(player), fired("on_use"), player);
-            return InteractionResult.PASS;
+            if (world instanceof ServerLevel level) {
+                TriggerContext ctx = new TriggerContext(level)
+                        .source(player).target(player).item(player.getItemInHand(hand));
+                dispatch(level, ctx, activeFor(player), fired("on_use"), player);
+            }
+            return InteractionResultHolder.pass(player.getItemInHand(hand));
         });
 
         // 右键方块：方块 + 手持物都能触发
