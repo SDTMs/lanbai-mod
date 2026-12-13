@@ -9,7 +9,8 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.lanbai.LanbaiMod"]
+    "main": ["com.lanbai.LanbaiMod"],
+    "client": ["com.lanbai.client.LanbaiClient"]
   },
   "mixins": ["lanbai.mixins.json"],
   "depends": {
