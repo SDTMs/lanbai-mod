@@ -87,7 +87,7 @@ public final class LanbaiScriptEngine {
             String id = relative.substring(0, relative.length() - ".lbs".length());
             try {
                 String source = Files.readString(file, StandardCharsets.UTF_8);
-                if (relative.endsWith("_stdlib.lbs")) {
+                if (relative.equals("_stdlib.lbs")) {
                     // 标准库单独编译，不拼接自己
                     String error = compileInto(id, source, loaded);
                     if (error != null) recordLoadError(error);
@@ -120,8 +120,6 @@ public final class LanbaiScriptEngine {
 
     /** 把标准库函数体拼到用户脚本的 script 头之后 */
     private String mergeStdlib(String source) {
-        System.getLogger("LanBaiScript").log(System.Logger.Level.INFO,
-                "[stdlib] body length = " + (stdlibBody == null ? -1 : stdlibBody.length()));
         if (stdlibBody == null || stdlibBody.isBlank()) return source;
         int idx = source.indexOf('\n');
         if (idx < 0) return source + "\n" + stdlibBody;
