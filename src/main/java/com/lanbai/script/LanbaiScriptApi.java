@@ -73,6 +73,12 @@ public final class LanbaiScriptApi {
                         && p.isShiftKeyDown());
         register(reg, "entity.on_ground", 1,
                 (ctx, args) -> asEntity(args, 0).onGround());
+        register(reg, "entity.set_fall_distance", 2, (ctx, args) -> {
+            Entity entity = asEntity(args, 0);
+            entity.fallDistance = asDouble(args, 1).floatValue();
+            return null;
+        });
+
         register(reg, "entity.fall_distance", 1,
                 (ctx, args) -> (double) asEntity(args, 0).fallDistance);
         register(reg, "entity.set_sneaking", 2, (ctx, args) -> {
