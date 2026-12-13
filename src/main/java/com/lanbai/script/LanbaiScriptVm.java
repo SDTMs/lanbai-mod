@@ -413,11 +413,12 @@ public final class LanbaiScriptVm {
         registry.register("target", 0, (ctx, args) -> ctx.target);
 
         registry.register("print", 1, (ctx, args) -> {
-            requireServerLevel(ctx);
-            if (ctx.source == null) {
-                throw new ScriptException("print 需要 source 实体");
+            String message = stringify(args.get(0));
+            if (ctx.source instanceof net.minecraft.server.level.ServerPlayer player) {
+                player.sendSystemMessage(Component.literal(message));
+            } else {
+                System.getLogger("LanBaiScript").log(System.Logger.Level.INFO, message);
             }
-            ctx.source.sendSystemMessage(Component.literal(stringify(args.get(0))));
             return null;
         });
 
