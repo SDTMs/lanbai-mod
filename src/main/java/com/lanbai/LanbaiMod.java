@@ -5,6 +5,8 @@ import com.lanbai.core.AnomalyEvents;
 import com.lanbai.core.AnomalyLoader;
 import com.lanbai.core.AnomalyRegistry;
 import com.lanbai.command.AnomalyCommand;
+import com.lanbai.script.LanbaiScriptEngine;
+import com.lanbai.script.ScriptEvents;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import org.slf4j.Logger;
@@ -23,7 +25,17 @@ public class LanbaiMod implements ModInitializer {
         LOGGER.info("[LanBai] 收容物系统加载中...");
         AnomalyEvents.register();
         AnomalyCommand.register();
+        // DSL 引擎：事件桥接 + 脚本目录
+        ScriptEvents.register();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            var scriptDir = AnomalyLoader.dataDir().resolve("scripts");
+            try {
+                java.nio.file.Files.createDirectories(scriptDir);
+                LanbaiScriptEngine.INSTANCE.loadAll(scriptDir);
+                LOGGER.info("[LanBai] DSL 脚本加载完成: {}", scriptDir);
+            } catch (Exception ex) {
+                LOGGER.warn("[LanBai] DSL 脚本加载失败: {}", ex.getMessage());
+            }
             int loaded = AnomalyLoader.load();
             if (loaded == 0) {
                 registerDemoAnomalies();

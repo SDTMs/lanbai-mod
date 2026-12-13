@@ -7,6 +7,7 @@ import com.lanbai.core.AnomalyRegistry;
 import com.lanbai.core.Scheduler;
 import com.lanbai.core.TagStore;
 import com.lanbai.core.WishQueue;
+import com.lanbai.script.LanbaiScriptEngine;
 import com.lanbai.core.effect.EffectExecutors;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
@@ -55,6 +56,24 @@ public class AnomalyCommand {
                         }
                         return 1;
                     }))
+                    .then(Commands.literal("script")
+                            .then(Commands.literal("reload").executes(ctx -> {
+                                var dir = AnomalyLoader.dataDir().resolve("scripts");
+                                try {
+                                    java.nio.file.Files.createDirectories(dir);
+                                    LanbaiScriptEngine.INSTANCE.loadAll(dir);
+                                } catch (Exception ex) {
+                                    ctx.getSource().sendFailure(Component.literal("§c加载失败: " + ex.getMessage()));
+                                    return 0;
+                                }
+                                var errs = LanbaiScriptEngine.INSTANCE.errors();
+                                ctx.getSource().sendSuccess(() -> Component.literal(
+                                        "§a脚本已重载 §7错误 " + errs.size() + " 条"), false);
+                                for (String er : errs) {
+                                    ctx.getSource().sendSuccess(() -> Component.literal("§c" + er), false);
+                                }
+                                return 1;
+                            })))
                     .then(Commands.literal("debug").executes(ctx -> {
                         Player p = ctx.getSource().getPlayerOrException();
                         var act = AnomalyEvents.activeFor(p);
