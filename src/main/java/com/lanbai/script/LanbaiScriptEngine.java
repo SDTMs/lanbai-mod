@@ -31,6 +31,8 @@ public final class LanbaiScriptEngine {
     private final ApiRegistry registry = LanbaiScriptVm.createDefaultApiRegistry();
 
     private Path directory;
+    /** 标准库函数体（不含 script 头），编译时拼到每个脚本前面 */
+    private String stdlibBody = "";
     /** 重入保护：同一次事件执行期间不允许再次触发同名事件 */
     private final java.util.Set<String> running = new java.util.HashSet<>();
 
@@ -67,6 +69,17 @@ public final class LanbaiScriptEngine {
             return;
         }
 
+        // 先加载标准库
+        stdlibBody = "";
+        Path stdlibPath = root.resolve("_stdlib.lbs");
+        if (Files.isRegularFile(stdlibPath)) {
+            try {
+                stdlibBody = stripScriptHeader(Files.readString(stdlibPath, StandardCharsets.UTF_8));
+            } catch (Exception exception) {
+                recordLoadError("Cannot read _stdlib.lbs: " + exceptionMessage(exception));
+            }
+        }
+
         Map<String, LanbaiScriptVm> loaded = new LinkedHashMap<>();
         for (Path file : files) {
             String relative = root.relativize(file).toString()
@@ -74,7 +87,13 @@ public final class LanbaiScriptEngine {
             String id = relative.substring(0, relative.length() - ".lbs".length());
             try {
                 String source = Files.readString(file, StandardCharsets.UTF_8);
-                String error = compileInto(id, source, loaded);
+                if (relative.endsWith("_stdlib.lbs")) {
+                    // 标准库单独编译，不拼接自己
+                    String error = compileInto(id, source, loaded);
+                    if (error != null) recordLoadError(error);
+                    continue;
+                }
+                String error = compileInto(id, mergeStdlib(source), loaded);
                 if (error != null) {
                     recordLoadError(error);
                 }
@@ -90,6 +109,21 @@ public final class LanbaiScriptEngine {
         for (String id : scripts.keySet()) {
             states.computeIfAbsent(id, ignored -> new HashMap<>());
         }
+    }
+
+    /** 去掉 script 头，只留函数体 */
+    private static String stripScriptHeader(String source) {
+        int idx = source.indexOf('\n');
+        if (idx < 0) return "";
+        return source.substring(idx + 1);
+    }
+
+    /** 把标准库函数体拼到用户脚本的 script 头之后 */
+    private String mergeStdlib(String source) {
+        if (stdlibBody == null || stdlibBody.isBlank()) return source;
+        int idx = source.indexOf('\n');
+        if (idx < 0) return source + "\n" + stdlibBody;
+        return source.substring(0, idx + 1) + stdlibBody + "\n" + source.substring(idx + 1);
     }
 
     public synchronized String load(String id, String source) {
