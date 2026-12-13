@@ -120,6 +120,8 @@ public final class LanbaiScriptEngine {
 
     /** 把标准库函数体拼到用户脚本的 script 头之后 */
     private String mergeStdlib(String source) {
+        System.getLogger("LanBaiScript").log(System.Logger.Level.INFO,
+                "[stdlib] body length = " + (stdlibBody == null ? -1 : stdlibBody.length()));
         if (stdlibBody == null || stdlibBody.isBlank()) return source;
         int idx = source.indexOf('\n');
         if (idx < 0) return source + "\n" + stdlibBody;
