@@ -2,7 +2,7 @@ package com.lanbai.client;
 
 import com.lanbai.entity.LanbaiEntities;
 import net.fabricmc.api.ClientModInitializer;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.renderer.entity.PhantomRenderer;
 import net.minecraft.client.renderer.entity.ZombieRenderer;
 
@@ -13,14 +13,14 @@ public class LanbaiClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        EntityRenderers.register(LanbaiEntities.get("white_ghost_large"), PhantomRenderer::new);
-        EntityRenderers.register(LanbaiEntities.get("white_ghost_small"), PhantomRenderer::new);
-        EntityRenderers.register(LanbaiEntities.get("blood_mosquito"), PhantomRenderer::new);
-        EntityRenderers.register(LanbaiEntities.get("destined_chicken"), ZombieRenderer::new);
-        EntityRenderers.register(LanbaiEntities.get("metal_dog_gold"), ZombieRenderer::new);
-        EntityRenderers.register(LanbaiEntities.get("metal_dog_diamond"), ZombieRenderer::new);
-        EntityRenderers.register(LanbaiEntities.get("metal_dog_iron"), ZombieRenderer::new);
-        EntityRenderers.register(LanbaiEntities.get("metal_dog_copper"), ZombieRenderer::new);
-        EntityRenderers.register(LanbaiEntities.get("scripted_mob"), ZombieRenderer::new);
+        EntityRendererRegistry.register(LanbaiEntities.get("white_ghost_large"), PhantomRenderer::new);
+        EntityRendererRegistry.register(LanbaiEntities.get("white_ghost_small"), PhantomRenderer::new);
+        EntityRendererRegistry.register(LanbaiEntities.get("blood_mosquito"), PhantomRenderer::new);
+        EntityRendererRegistry.register(LanbaiEntities.get("destined_chicken"), ZombieRenderer::new);
+        EntityRendererRegistry.register(LanbaiEntities.get("metal_dog_gold"), ZombieRenderer::new);
+        EntityRendererRegistry.register(LanbaiEntities.get("metal_dog_diamond"), ZombieRenderer::new);
+        EntityRendererRegistry.register(LanbaiEntities.get("metal_dog_iron"), ZombieRenderer::new);
+        EntityRendererRegistry.register(LanbaiEntities.get("metal_dog_copper"), ZombieRenderer::new);
+        EntityRendererRegistry.register(LanbaiEntities.get("scripted_mob"), ZombieRenderer::new);
     }
 }
