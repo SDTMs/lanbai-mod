@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -135,7 +136,7 @@ public class AnomalyEvents {
      * 该实体此刻生效的收容物：
      *   TYPE 实体绑定 + INSTANCE 绑定 + 手持/副手物品的 ITEM 绑定。
      */
-    private static List<Anomaly> activeFor(Entity e) {
+    public static List<Anomaly> activeFor(Entity e) {
         List<Anomaly> list = new ArrayList<>(AnomalyRegistry.get().collectFor(e));
         if (e instanceof Player p) {
             // 1) NBT 身份（/lanbai give 发放的收容物）
@@ -259,6 +260,15 @@ public class AnomalyEvents {
                     .source(player).target(entity).item(player.getItemInHand(hand));
             dispatch(level, ctx, AnomalyRegistry.get().collectFor(entity),
                     fired("on_use", "on_contact"), player);
+            return InteractionResult.PASS;
+        });
+
+        // 右键使用物品（包括右键空气）：这是风弹/长矛这类物品的触发点
+        UseItemCallback.EVENT.register((player, world, hand) -> {
+            if (!(world instanceof ServerLevel level)) return InteractionResult.PASS;
+            TriggerContext ctx = new TriggerContext(level)
+                    .source(player).target(player).item(player.getItemInHand(hand));
+            dispatch(level, ctx, activeFor(player), fired("on_use"), player);
             return InteractionResult.PASS;
         });
 

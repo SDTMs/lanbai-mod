@@ -2,6 +2,7 @@ package com.lanbai.command;
 
 import com.lanbai.core.Anomaly;
 import com.lanbai.core.AnomalyLoader;
+import com.lanbai.core.AnomalyEvents;
 import com.lanbai.core.AnomalyRegistry;
 import com.lanbai.core.Scheduler;
 import com.lanbai.core.TagStore;
@@ -51,6 +52,23 @@ public class AnomalyCommand {
                             if (n > 300) break;
                             ctx.getSource().sendSuccess(() -> Component.literal(
                                     "  §e" + n + ". §f" + a.name + " §7(" + a.effects.size() + "效果)"), false);
+                        }
+                        return 1;
+                    }))
+                    .then(Commands.literal("debug").executes(ctx -> {
+                        Player p = ctx.getSource().getPlayerOrException();
+                        var act = AnomalyEvents.activeFor(p);
+                        String hand = p.getMainHandItem().getItem() + "";
+                        String nbt = (p.getMainHandItem().getTag() != null
+                                && p.getMainHandItem().getTag().contains("lanbai_anomaly"))
+                                ? p.getMainHandItem().getTag().getString("lanbai_anomaly") : "无";
+                        ctx.getSource().sendSuccess(() -> Component.literal(
+                                "§e[调试] 主手: " + hand + " §7NBT身份: §f" + nbt), false);
+                        ctx.getSource().sendSuccess(() -> Component.literal(
+                                "§e[调试] 当前生效收容物: §f" + act.size()), false);
+                        for (Anomaly a : act) {
+                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                    "  §f" + a.id + " §7(" + a.effects.size() + " 效果)"), false);
                         }
                         return 1;
                     }))
