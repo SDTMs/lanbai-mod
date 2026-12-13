@@ -425,6 +425,27 @@ public final class LanbaiScriptVm {
         registry.register("source", 0, (ctx, args) -> ctx.source);
         registry.register("target", 0, (ctx, args) -> ctx.target);
 
+        registry.register("math.abs", 1, (ctx, args) -> {
+            Object v = args.get(0);
+            if (!(v instanceof Number n)) throw new ScriptException("math.abs 需要数字");
+            return Math.abs(n.doubleValue());
+        });
+
+        registry.register("math.sqrt", 1, (ctx, args) -> {
+            Object v = args.get(0);
+            if (!(v instanceof Number n)) throw new ScriptException("math.sqrt 需要数字");
+            return Math.sqrt(Math.max(0.0, n.doubleValue()));
+        });
+
+        registry.register("math.pow", 2, (ctx, args) -> {
+            Object a = args.get(0);
+            Object b = args.get(1);
+            if (!(a instanceof Number x) || !(b instanceof Number y)) {
+                throw new ScriptException("math.pow 需要数字");
+            }
+            return Math.pow(x.doubleValue(), y.doubleValue());
+        });
+
         registry.register("print", 1, (ctx, args) -> {
             String message = stringify(args.get(0));
             if (ctx.source instanceof net.minecraft.server.level.ServerPlayer player) {
