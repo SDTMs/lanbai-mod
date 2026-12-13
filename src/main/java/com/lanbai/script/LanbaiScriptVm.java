@@ -425,6 +425,33 @@ public final class LanbaiScriptVm {
         registry.register("source", 0, (ctx, args) -> ctx.source);
         registry.register("target", 0, (ctx, args) -> ctx.target);
 
+        registry.register("math.sin", 1, (ctx, args) -> {
+            Object v = args.get(0);
+            if (!(v instanceof Number n)) throw new ScriptException("math.sin 需要数字");
+            return Math.sin(n.doubleValue());
+        });
+
+        registry.register("math.cos", 1, (ctx, args) -> {
+            Object v = args.get(0);
+            if (!(v instanceof Number n)) throw new ScriptException("math.cos 需要数字");
+            return Math.cos(n.doubleValue());
+        });
+
+        registry.register("math.tan", 1, (ctx, args) -> {
+            Object v = args.get(0);
+            if (!(v instanceof Number n)) throw new ScriptException("math.tan 需要数字");
+            return Math.tan(n.doubleValue());
+        });
+
+        registry.register("math.atan2", 2, (ctx, args) -> {
+            Object a = args.get(0);
+            Object b = args.get(1);
+            if (!(a instanceof Number x) || !(b instanceof Number y)) {
+                throw new ScriptException("math.atan2 需要数字");
+            }
+            return Math.atan2(x.doubleValue(), y.doubleValue());
+        });
+
         registry.register("math.abs", 1, (ctx, args) -> {
             Object v = args.get(0);
             if (!(v instanceof Number n)) throw new ScriptException("math.abs 需要数字");

@@ -74,6 +74,46 @@ public class AnomalyCommand {
                                 }
                                 return 1;
                             })))
+                            .then(Commands.literal("list").executes(ctx -> {
+                                var dir = AnomalyLoader.dataDir().resolve("scripts");
+                                try (var stream = java.nio.file.Files.list(dir)) {
+                                    var files = stream.filter(f -> f.toString().endsWith(".lbs")).sorted().toList();
+                                    ctx.getSource().sendSuccess(() -> Component.literal(
+                                            "§6[LanBai] 共 " + files.size() + " 个脚本"), false);
+                                    for (var f : files) {
+                                        String name = f.getFileName().toString();
+                                        ctx.getSource().sendSuccess(() -> Component.literal("  §f" + name), false);
+                                    }
+                                } catch (Exception ex) {
+                                    ctx.getSource().sendFailure(Component.literal("§c" + ex.getMessage()));
+                                }
+                                return 1;
+                            }))
+                            .then(Commands.literal("new")
+                                    .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                            .executes(ctx -> {
+                                                String id = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id");
+                                                var dir = AnomalyLoader.dataDir().resolve("scripts");
+                                                var path = dir.resolve(id + ".lbs");
+                                                if (java.nio.file.Files.exists(path)) {
+                                                    ctx.getSource().sendFailure(Component.literal("§c已存在: " + id + ".lbs"));
+                                                    return 0;
+                                                }
+                                                String tpl = "script \"lanbai:" + id + "\" version 1\n\n"
+                                                        + "on living_hurt(e) {\n"
+                                                        + "    let atk = event.entity(\"attacker\");\n"
+                                                        + "    if (atk == null) { return; }\n"
+                                                        + "    print(\"" + id + "\");\n"
+                                                        + "}\n";
+                                                try {
+                                                    java.nio.file.Files.createDirectories(dir);
+                                                    java.nio.file.Files.writeString(path, tpl);
+                                                    ctx.getSource().sendSuccess(() -> Component.literal("§a已创建: " + path), false);
+                                                } catch (Exception ex) {
+                                                    ctx.getSource().sendFailure(Component.literal("§c" + ex.getMessage()));
+                                                }
+                                                return 1;
+                                            })))
                     .then(Commands.literal("debug").executes(ctx -> {
                         Player p = ctx.getSource().getPlayerOrException();
                         var act = AnomalyEvents.activeFor(p);
