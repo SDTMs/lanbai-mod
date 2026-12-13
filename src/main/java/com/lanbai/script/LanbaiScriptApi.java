@@ -177,6 +177,112 @@ public final class LanbaiScriptApi {
             return null;
         });
 
+        // ---- 物品 NBT / 背包操作（模因类收容物必需）----
+        register(reg, "item.nbt", 2, (ctx, args) -> {
+            var entity = asEntity(args, 0);
+            String key = asString(args, 1);
+            if (!(entity instanceof net.minecraft.world.entity.LivingEntity le)) return "";
+            var stack = le.getMainHandItem();
+            if (stack.isEmpty() || stack.getTag() == null) return "";
+            return stack.getTag().getString(key);
+        });
+
+        register(reg, "item.nbt_any", 2, (ctx, args) -> {
+            var entity = asEntity(args, 0);
+            String key = asString(args, 1);
+            if (!(entity instanceof net.minecraft.world.entity.player.Player p)) return "";
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                var stack = p.getInventory().getItem(i);
+                if (stack.isEmpty() || stack.getTag() == null) continue;
+                String val = stack.getTag().getString(key);
+                if (!val.isEmpty()) return val;
+            }
+            return "";
+        });
+
+        register(reg, "item.display_name", 1, (ctx, args) -> {
+            var entity = asEntity(args, 0);
+            if (!(entity instanceof net.minecraft.world.entity.LivingEntity le)) return "";
+            return le.getMainHandItem().getHoverName().getString();
+        });
+
+        register(reg, "player.has_item", 2, (ctx, args) -> {
+            var entity = asEntity(args, 0);
+            String itemId = asString(args, 1);
+            if (!(entity instanceof net.minecraft.world.entity.player.Player p)) return false;
+            var target = BuiltInRegistries.ITEM.get(
+                    net.minecraft.resources.ResourceLocation.tryParse(itemId));
+            if (target == null) return false;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                if (p.getInventory().getItem(i).getItem() == target) return true;
+            }
+            return false;
+        });
+
+        register(reg, "player.remove_item", 2, (ctx, args) -> {
+            var entity = asEntity(args, 0);
+            String itemId = asString(args, 1);
+            if (!(entity instanceof net.minecraft.world.entity.player.Player p)) return false;
+            var target = BuiltInRegistries.ITEM.get(
+                    net.minecraft.resources.ResourceLocation.tryParse(itemId));
+            if (target == null) return false;
+            boolean removed = false;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                if (p.getInventory().getItem(i).getItem() == target) {
+                    p.getInventory().setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+                    removed = true;
+                    break;
+                }
+            }
+            return removed;
+        });
+
+        register(reg, "player.count_item", 2, (ctx, args) -> {
+            var entity = asEntity(args, 0);
+            String itemId = asString(args, 1);
+            if (!(entity instanceof net.minecraft.world.entity.player.Player p)) return 0.0;
+            var target = BuiltInRegistries.ITEM.get(
+                    net.minecraft.resources.ResourceLocation.tryParse(itemId));
+            if (target == null) return 0.0;
+            int n = 0;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                if (p.getInventory().getItem(i).getItem() == target) n++;
+            }
+            return (double) n;
+        });
+
+        register(reg, "item.make", 3, (ctx, args) -> {
+            String itemId = asString(args, 0);
+            String name = asString(args, 1);
+            String tagText = asString(args, 2);
+            var item = BuiltInRegistries.ITEM.get(
+                    net.minecraft.resources.ResourceLocation.tryParse(itemId));
+            if (item == null) return null;
+            var stack = new net.minecraft.world.item.ItemStack(item, 1);
+            if (!name.isEmpty()) stack.setHoverName(Component.literal(name));
+            if (!tagText.isEmpty()) {
+                int idx = tagText.indexOf('=');
+                if (idx > 0) {
+                    stack.getOrCreateTag().putString(tagText.substring(0, idx), tagText.substring(idx + 1));
+                }
+            }
+            return stack;
+        });
+
+        register(reg, "item.give_stack", 2, (ctx, args) -> {
+            var entity = asEntity(args, 0);
+            if (!(entity instanceof net.minecraft.world.entity.player.Player p)) return false;
+            if (!(args.get(1) instanceof net.minecraft.world.item.ItemStack stack)) return false;
+            if (!p.getInventory().add(stack)) p.drop(stack, false);
+            return true;
+        });
+
+        register(reg, "entity.set_on_fire", 2, (ctx, args) -> {
+            var entity = asEntity(args, 0);
+            entity.setSecondsOnFire(asInt(args, 1));
+            return null;
+        });
+
         register(reg, "entity.level", 1, (ctx, args) -> asEntity(args, 0).level());
 
         register(reg, "entity.health", 1,
