@@ -283,6 +283,22 @@ public final class LanbaiScriptApi {
             return true;
         });
 
+        register(reg, "entity.transform", 2, (ctx, args) -> {
+            Entity entity = asEntity(args, 0);
+            String typeId = asString(args, 1);
+            var type = BuiltInRegistries.ENTITY_TYPE.getOptional(
+                    net.minecraft.resources.ResourceLocation.tryParse(typeId)).orElse(null);
+            if (type == null) return false;
+            if (!(entity.level() instanceof ServerLevel serverLevel)) return false;
+            var newEntity = type.create(serverLevel);
+            if (newEntity == null) return false;
+            newEntity.moveTo(entity.getX(), entity.getY(), entity.getZ(),
+                    entity.getYRot(), entity.getXRot());
+            serverLevel.addFreshEntity(newEntity);
+            entity.discard();
+            return newEntity.getUUID().toString();
+        });
+
         register(reg, "entity.set_on_fire", 2, (ctx, args) -> {
             var entity = asEntity(args, 0);
             entity.setSecondsOnFire(asInt(args, 1));
