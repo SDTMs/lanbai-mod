@@ -28,7 +28,7 @@ public final class LanbaiScriptEngine {
     private final Map<String, LanbaiScriptVm> scripts = new LinkedHashMap<>();
     private final Map<String, Map<String, Object>> states = new HashMap<>();
     private final List<String> loadErrors = new ArrayList<>();
-    private final ApiRegistry registry = new ApiRegistry();
+    private final ApiRegistry registry = LanbaiScriptVm.createDefaultApiRegistry();
 
     private Path directory;
 
