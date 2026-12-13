@@ -81,6 +81,102 @@ public final class LanbaiScriptApi {
             return null;
         });
 
+        // ---- 底层能力：方块 / 传送 / 配方 ----
+        register(reg, "world.ban_recipe", 2, (ctx, args) -> {
+            ServerLevel level = asLevel(args, 0);
+            String recipeId = asString(args, 1);
+            var server = level.getServer();
+            var path = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
+                    .resolve("datapacks/lanbai/data/minecraft/recipes/" + recipeId + ".json");
+            try {
+                java.nio.file.Files.createDirectories(path.getParent());
+                java.nio.file.Files.writeString(path,
+                        "{\"type\":\"minecraft:crafting_shaped\",\"pattern\":[\"###\",\"###\",\"###\"],"
+                        + "\"key\":{\"#\":{\"item\":\"minecraft:bedrock\"}},"
+                        + "\"result\":{\"item\":\"minecraft:stone\",\"count\":1}}",
+                        java.nio.charset.StandardCharsets.UTF_8);
+                server.getCommands().performPrefixedCommand(
+                        server.createCommandSourceStack(), "reload");
+                return true;
+            } catch (Exception ex) {
+                return false;
+            }
+        });
+
+        register(reg, "world.teleport_dimension", 2, (ctx, args) -> {
+            Entity entity = asEntity(args, 0);
+            String dimId = asString(args, 1);
+            var server = entity.getServer();
+            if (server == null) return false;
+            for (ServerLevel target : server.getAllLevels()) {
+                if (target.dimension().location().toString().equals(dimId)) {
+                    if (entity instanceof net.minecraft.server.level.ServerPlayer sp) {
+                        sp.teleportTo(target, sp.getX(), sp.getY(), sp.getZ(), sp.getYRot(), sp.getXRot());
+                        return true;
+                    }
+                    return false;
+                }
+            }
+            return false;
+        });
+
+        register(reg, "world.place_structure", 5, (ctx, args) -> {
+            ServerLevel level = asLevel(args, 0);
+            String structureId = asString(args, 1);
+            int x = asInt(args, 2);
+            int y = asInt(args, 3);
+            int z = asInt(args, 4);
+            var server = level.getServer();
+            if (server == null) return false;
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                    "place structure " + structureId + " " + x + " " + y + " " + z);
+            return true;
+        });
+
+        register(reg, "entity.rotate", 3, (ctx, args) -> {
+            Entity entity = asEntity(args, 0);
+            float yaw = asDouble(args, 1).floatValue();
+            float pitch = asDouble(args, 2).floatValue();
+            entity.setYRot(yaw);
+            entity.setXRot(pitch);
+            return null;
+        });
+
+        register(reg, "entity.set_max_health", 2, (ctx, args) -> {
+            LivingEntity entity = asLiving(args, 0);
+            double value = asDouble(args, 1).doubleValue();
+            var attr = BuiltInRegistries.ATTRIBUTE.get(
+                    net.minecraft.resources.ResourceLocation.tryParse("minecraft:generic.max_health"));
+            if (attr == null) return null;
+            var inst = entity.getAttribute(attr);
+            if (inst != null) {
+                inst.setBaseValue(value);
+                if (entity.getHealth() > value) entity.setHealth((float) value);
+            }
+            return null;
+        });
+
+        register(reg, "entity.set_armor", 2, (ctx, args) -> {
+            LivingEntity entity = asLiving(args, 0);
+            double value = asDouble(args, 1).doubleValue();
+            var attr = BuiltInRegistries.ATTRIBUTE.get(
+                    net.minecraft.resources.ResourceLocation.tryParse("minecraft:generic.armor"));
+            if (attr == null) return null;
+            var inst = entity.getAttribute(attr);
+            if (inst != null) inst.setBaseValue(value);
+            return null;
+        });
+
+        register(reg, "entity.set_flying", 2, (ctx, args) -> {
+            Entity entity = asEntity(args, 0);
+            if (entity instanceof net.minecraft.server.level.ServerPlayer sp) {
+                sp.getAbilities().mayfly = asBoolean(args, 1);
+                if (!asBoolean(args, 1)) sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+            }
+            return null;
+        });
+
         register(reg, "entity.level", 1, (ctx, args) -> asEntity(args, 0).level());
 
         register(reg, "entity.health", 1,

@@ -54,8 +54,31 @@ public final class ScriptEvents {
 
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, be) -> {
             if (world instanceof ServerLevel level) {
-                LanbaiScriptEngine.INSTANCE.fire("block_break", level, player, player);
+                Map<String, Object> ev = new HashMap<>();
+                ev.put("block_x", (double) pos.getX());
+                ev.put("block_y", (double) pos.getY());
+                ev.put("block_z", (double) pos.getZ());
+                ev.put("block_id", net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                        .getKey(state.getBlock()).toString());
+                LanbaiScriptEngine.INSTANCE.fire("block_break", level, player, player, ev);
             }
+        });
+
+        // 右键方块：带坐标
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            if (world instanceof ServerLevel level) {
+                Map<String, Object> ev = new HashMap<>();
+                var pos = hit.getBlockPos();
+                ev.put("block_x", (double) pos.getX());
+                ev.put("block_y", (double) pos.getY());
+                ev.put("block_z", (double) pos.getZ());
+                ev.put("block_id", net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                        .getKey(level.getBlockState(pos).getBlock()).toString());
+                ev.put("item_id", net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getKey(player.getItemInHand(hand).getItem()).toString());
+                LanbaiScriptEngine.INSTANCE.fire("block_use", level, player, player, ev);
+            }
+            return net.minecraft.world.InteractionResult.PASS;
         });
 
         UseItemCallback.EVENT.register((player, world, hand) -> {
