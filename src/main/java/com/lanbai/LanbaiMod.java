@@ -23,6 +23,7 @@ public class LanbaiMod implements ModInitializer {
     @Override
     public void onInitialize() {
         LOGGER.info("[LanBai] 收容物系统加载中...");
+        com.lanbai.entity.LanbaiEntities.registerAll();
         AnomalyEvents.register();
         AnomalyCommand.register();
         // DSL 引擎：事件桥接 + 脚本目录
