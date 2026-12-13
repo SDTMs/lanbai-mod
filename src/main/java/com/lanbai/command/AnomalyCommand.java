@@ -73,7 +73,7 @@ public class AnomalyCommand {
                                     ctx.getSource().sendSuccess(() -> Component.literal("§c" + er), false);
                                 }
                                 return 1;
-                            })))
+                            }))
                             .then(Commands.literal("list").executes(ctx -> {
                                 var dir = AnomalyLoader.dataDir().resolve("scripts");
                                 try (var stream = java.nio.file.Files.list(dir)) {
@@ -234,7 +234,7 @@ public class AnomalyCommand {
                         AnomalyRegistry.get().clear();
                         ctx.getSource().sendSuccess(() -> Component.literal("§a已清空 " + n + " 个"), false);
                         return 1;
-                    })));
+                    }))));
         });
     }
 
